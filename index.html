@@ -58,6 +58,9 @@ main{padding:14px 16px 40px}
 .tabs button[data-p=sp][aria-expanded=true]{background:#1db954;color:#06210f}
 .tabs button[data-p=yt][aria-expanded=true]{background:#e62117;color:#fff}
 .tabs button[data-p=tab][aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.tabs button[data-p=scan]{grid-column:1/-1;min-height:44px}
+.tabs button[data-p=scan][aria-expanded=true]{background:#7a3cff;color:#fff}
+.scan img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
 .panel{margin-top:10px}
 .panel[hidden]{display:none}
 .vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
@@ -155,6 +158,8 @@ h3{font-size:20px;margin:26px 0 10px}
 {
 const STAGES=["האזנה לשיר","מבנה, חלקים ואקורדים","האזנה לתפקיד הבס","טאב ולימוד הקטעים","ניגון עם השיר באוזנייה מתחילה עד סוף","מוכן להופעה בלי טאב"];
 const SS="https://www.songsterr.com/a/wsa/";
+/* Amos's own handwritten pages, one per song */
+const SCANS={pl:"scans/pl.jpg",just:"scans/just.jpg",s2:"scans/s2.jpg",sj:"scans/sj.jpg"};
 const SONGS=[
  {id:"bc",t:"Basket Case",a:"Green Day",sp:"6L89mwZXSOwYl76YXfX13s",yt:"YnQgNlP9ERU",ytn:"Brand73 · 787K צפיות",tab:SS+"green-day-dookie-07-basket-case-bass-tab-s3825341",tune:"כיוון חצי טון למטה (Eb)"},
  {id:"hs",t:"השמים הגבול",a:"איפה הילד",sp:"4djyMfKEua5x3V1554HAWN",yt:"BlEepPWWKLM",ytn:"תפקיד בס, בלי טאב על המסך",tab:SS+"bass-tab-s711513"},
@@ -213,10 +218,12 @@ function cardHtml(s,i){
       <button type="button" data-id="${s.id}" data-p="sp" aria-expanded="false">ספוטיפי</button>
       <button type="button" data-id="${s.id}" data-p="yt" aria-expanded="false">סרטון בס</button>
       <button type="button" data-id="${s.id}" data-p="tab" aria-expanded="false">טאב</button>
+      ${SCANS[s.id]?`<button type="button" data-id="${s.id}" data-p="scan" aria-expanded="false">הדף שלי</button>`:""}
     </div>
     <div class="panel" id="p-sp-${s.id}" hidden></div>
     <div class="panel" id="p-yt-${s.id}" hidden></div>
     <div class="panel" id="p-tab-${s.id}" hidden></div>
+    ${SCANS[s.id]?`<div class="panel scan" id="p-scan-${s.id}" hidden></div>`:""}
     <div class="st"><div class="lb" id="lb-${s.id}"></div>
       <div class="steps" role="group" aria-label="שלב למידה">${STAGES.map((n,k)=>`<button type="button" data-id="${s.id}" data-k="${k+1}" aria-label="${k+1}: ${n}">${k+1}</button>`).join("")}</div></div>
     <textarea id="n-${s.id}" rows="1" placeholder="הערות: קטעים קשים, מעברים, מה לתרגל…" aria-label="הערות"></textarea>
@@ -253,6 +260,10 @@ function buildPanel(s,p){
       :`<div class="miss">לא מצאתי סרטון בס עם טאב לשיר הזה. <a href="https://www.youtube.com/results?search_query=${enc(q(s)+" bass")}" target="_blank" rel="noopener">חפש ביוטיוב</a>, העתק את קישור הסרטון והדבק כאן, והוא יופיע בתוך האפליקציה:</div>`;
     el.insertAdjacentHTML("beforeend",swap(id,`<input class="in" id="yt-${s.id}" placeholder="הדבק קישור יוטיוב כדי להחליף סרטון" aria-label="קישור יוטיוב">`));
     $("yt-"+s.id).value=S(s.id).yt||"";
+  }
+  if(p==="scan"){
+    if(el.dataset.k)return;el.dataset.k="1";
+    el.innerHTML=`<img src="${SCANS[s.id]}" alt="הדף שכתבת לשיר ${esc(title(s))}" loading="lazy"><div class="ext"><span>אפשר להגדיל בשתי אצבעות.</span></div>`;
   }
   if(p==="tab"){
     if(el.dataset.k)return;el.dataset.k="1";
