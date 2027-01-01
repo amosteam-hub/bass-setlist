@@ -136,7 +136,7 @@ h3{font-size:20px;margin:26px 0 10px}
     <label for="gigDate">תאריך ההופעה</label>
     <input type="datetime-local" id="gigDate">
   </div>
-  <div class="note">התאריכים נשמרים רק בטלפון שלך, כמו ההתקדמות.</div>
+  <div class="note" id="rehNote">התאריכים נשמרים רק בטלפון שלך, כמו ההתקדמות.</div>
 
   <h3>גיבוי</h3>
   <div class="note">ההתקדמות וההערות נשמרות בדפדפן של הטלפון הזה. כדי להעביר למכשיר אחר, העתק גיבוי והדבק אותו שם.</div>
@@ -179,6 +179,12 @@ let state={songs:{},gig:GIG_DEFAULT,reh:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){state.songs=s.songs||{};state.gig=s.gig||GIG_DEFAULT;state.reh=Array.isArray(s.reh)?s.reh:[]}}catch(e){}
 const S=id=>state.songs[id]||(state.songs[id]={stage:0,notes:"",title:"",artist:"",yt:"",sp:""});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+/* a personal link can carry dates after # (never sent to the server): #reh=2027-02-09T18:30,...&gig=2027-03-19T21:00 */
+let loadedFromLink=0;
+(()=>{try{const h=new URLSearchParams(location.hash.slice(1));const ok=v=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
+  (h.get("reh")||"").split(",").filter(ok).forEach(d=>{if(!state.reh.includes(d)){state.reh.push(d);loadedFromLink++}});
+  const g=h.get("gig");if(g&&ok(g)&&state.gig!==g){state.gig=g;loadedFromLink++}
+  if(h.has("reh")||h.has("gig")){save();history.replaceState(null,"",location.pathname+location.search)}}catch(_){}})();
 
 const song=id=>SONGS.find(s=>s.id===id);
 const title=s=>s.ph?(S(s.id).title||""):s.t;
@@ -299,6 +305,7 @@ $("list").innerHTML=SONGS.map(cardHtml).join("");
 $("segs").innerHTML=SONGS.map(s=>`<i id="g-${s.id}"><span></span></i>`).join("");
 function paintAll(){SONGS.forEach(paintCard);summary();emptyNote();const gi=$("gigDate");if(document.activeElement!==gi)gi.value=state.gig||""}
 paintAll();
+if(loadedFromLink)$("rehNote").textContent="החזרות ותאריך ההופעה נטענו מהקישור ונשמרו בטלפון שלך.";
 setInterval(summary,60000);
 
 const timers={};
