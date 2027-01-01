@@ -67,6 +67,8 @@ main{padding:14px 16px 40px}
 .ext{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px;color:var(--mute)}
 .ext a{font-weight:600;color:var(--ink)}
 .miss{border:1.5px dashed var(--line);border-radius:12px;padding:12px;font-size:15px}
+.swap{margin-top:6px;font-size:13px;color:var(--mute)}.swap summary{cursor:pointer;width:max-content}
+#empty{padding:18px 4px;color:var(--mute);font-size:15px}
 .tabbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;margin-bottom:8px;padding:6px 10px;text-align:center}
 .st{margin-top:12px}
 .st .lb{font-size:14px;color:var(--mute);margin-bottom:6px}
@@ -121,6 +123,7 @@ h3{font-size:20px;margin:26px 0 10px}
     <div class="note">לחיצה על השלב הנוכחי שוב מחזירה שלב אחד אחורה.</div>
   </details>
   <div id="list"></div>
+  <div id="empty" hidden></div>
 
   <h3>חזרות והופעה</h3>
   <ul class="reh" id="reh"></ul>
@@ -206,6 +209,13 @@ function cardHtml(s,i){
   </article>`;
 }
 
+const swap=(has,inp)=>has?`<details class="swap"><summary>החלף קישור</summary>${inp}</details>`:inp;
+/* stop sound from a panel that is being closed: pause the video, drop the Spotify player */
+function quiet(el){
+  const f=el.querySelector("iframe");if(!f)return;
+  if(el.id.startsWith("p-yt-")){try{f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}',"*")}catch(_){}}
+  else{el.innerHTML="";el.dataset.k=""}
+}
 /* panels are built when first opened, and rebuilt only when their source changes */
 function buildPanel(s,p){
   const el=$(`p-${p}-${s.id}`);
@@ -216,7 +226,7 @@ function buildPanel(s,p){
       ?`<iframe class="spf" src="https://open.spotify.com/embed/track/${id}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="ספוטיפי"></iframe>
         <div class="ext"><span>מחובר לספוטיפי בדפדפן? השיר מתנגן במלואו. אחרת רק 30 שניות.</span><a href="https://open.spotify.com/track/${id}" target="_blank" rel="noopener">פתח באפליקציה</a></div>`
       :`<div class="miss">אין עדיין שיר מספוטיפי. <a href="https://open.spotify.com/search/${enc(q(s))}" target="_blank" rel="noopener">חפש בספוטיפי</a>, העתק את קישור השיר והדבק כאן:</div>`;
-    el.insertAdjacentHTML("beforeend",`<input class="in" id="sp-${s.id}" placeholder="הדבק קישור שיר מספוטיפי כדי להחליף" aria-label="קישור ספוטיפי">`);
+    el.insertAdjacentHTML("beforeend",swap(id,`<input class="in" id="sp-${s.id}" placeholder="הדבק קישור שיר מספוטיפי כדי להחליף" aria-label="קישור ספוטיפי">`));
     $("sp-"+s.id).value=S(s.id).sp||"";
   }
   if(p==="yt"){
@@ -224,10 +234,10 @@ function buildPanel(s,p){
     const key="yt:"+id;if(el.dataset.k===key)return;el.dataset.k=key;
     const own=ytId(S(s.id).yt);
     el.innerHTML=id
-      ?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy" title="סרטון בס"></iframe></div>
+      ?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1&enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy" title="סרטון בס"></iframe></div>
         <div class="ext"><span>${own?"הסרטון שבחרת":esc(s.ytn||"")}</span><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">פתח ביוטיוב</a></div>`
       :`<div class="miss">לא מצאתי סרטון בס עם טאב לשיר הזה. <a href="https://www.youtube.com/results?search_query=${enc(q(s)+" bass")}" target="_blank" rel="noopener">חפש ביוטיוב</a>, העתק את קישור הסרטון והדבק כאן, והוא יופיע בתוך האפליקציה:</div>`;
-    el.insertAdjacentHTML("beforeend",`<input class="in" id="yt-${s.id}" placeholder="הדבק קישור יוטיוב כדי להחליף סרטון" aria-label="קישור יוטיוב">`);
+    el.insertAdjacentHTML("beforeend",swap(id,`<input class="in" id="yt-${s.id}" placeholder="הדבק קישור יוטיוב כדי להחליף סרטון" aria-label="קישור יוטיוב">`));
     $("yt-"+s.id).value=S(s.id).yt||"";
   }
   if(p==="tab"){
@@ -252,6 +262,8 @@ function paintCard(s){
 }
 
 let filter="all";
+const EMPTY={ready:"עוד אין שירים מוכנים להופעה. שיר מגיע לכאן כשמסמנים בו שלב 6.",work:"אין כרגע שירים בעבודה. סמן שלב בשיר כדי להתחיל.",new:"התחלת את כל השירים."};
+function emptyNote(){const any=SONGS.some(s=>!$("c-"+s.id).hidden),e=$("empty");e.hidden=any;e.textContent=any?"":(EMPTY[filter]||"")}
 function applyFilter(s){
   const k=S(s.id).stage|0;
   $("c-"+s.id).hidden=!(filter==="all"||(filter==="ready"&&k===6)||(filter==="new"&&k===0)||(filter==="work"&&k>0&&k<6));
@@ -285,7 +297,7 @@ function summary(){
 $("legend").innerHTML=STAGES.map(n=>`<li>${n}</li>`).join("");
 $("list").innerHTML=SONGS.map(cardHtml).join("");
 $("segs").innerHTML=SONGS.map(s=>`<i id="g-${s.id}"><span></span></i>`).join("");
-function paintAll(){SONGS.forEach(paintCard);summary();const gi=$("gigDate");if(document.activeElement!==gi)gi.value=state.gig||""}
+function paintAll(){SONGS.forEach(paintCard);summary();emptyNote();const gi=$("gigDate");if(document.activeElement!==gi)gi.value=state.gig||""}
 paintAll();
 setInterval(summary,60000);
 
@@ -294,22 +306,27 @@ const later=(id,fn,ms)=>{clearTimeout(timers[id]);timers[id]=setTimeout(fn,ms)};
 
 document.addEventListener("click",e=>{
   const st=e.target.closest(".steps button");
-  if(st){const id=st.dataset.id,k=+st.dataset.k,o=S(id);o.stage=(o.stage|0)===k?k-1:k;paintCard(song(id));summary();save();return}
+  if(st){const id=st.dataset.id,k=+st.dataset.k,o=S(id);o.stage=(o.stage|0)===k?k-1:k;paintCard(song(id));summary();save();emptyNote();return}
   const tb=e.target.closest(".tabs button");
   if(tb){const id=tb.dataset.id,p=tb.dataset.p,open=tb.getAttribute("aria-expanded")==="true";
-    $("c-"+id).querySelectorAll(".tabs button").forEach(b=>{const me=b===tb&&!open;b.setAttribute("aria-expanded",me);$(`p-${b.dataset.p}-${id}`).hidden=!me});
+    $("c-"+id).querySelectorAll(".tabs button").forEach(b=>{const me=b===tb&&!open;b.setAttribute("aria-expanded",me);const pe=$(`p-${b.dataset.p}-${id}`);if(!me&&!pe.hidden)quiet(pe);pe.hidden=!me});
     if(!open)buildPanel(song(id),p);return}
   const f=e.target.closest(".filt button");
-  if(f){filter=f.dataset.f;document.querySelectorAll(".filt button").forEach(x=>x.setAttribute("aria-pressed",x===f));SONGS.forEach(applyFilter);return}
+  if(f){filter=f.dataset.f;document.querySelectorAll(".filt button").forEach(x=>x.setAttribute("aria-pressed",x===f));SONGS.forEach(applyFilter);emptyNote();return}
   if(e.target.id==="rehAdd"){const v=$("rehNew").value;if(v&&!state.reh.includes(v)){state.reh.push(v);save();summary();$("rehNew").value=""}return}
   const rm=e.target.closest("[data-rm]");if(rm){state.reh=state.reh.filter(d=>d!==rm.dataset.rm);save();summary();return}
   if(e.target.id==="bkCopy"){const txt=JSON.stringify(state);navigator.clipboard?.writeText(txt).then(()=>$("bkMsg").textContent="הגיבוי הועתק. הדבק אותו במכשיר השני בלחיצה על שחזור מגיבוי.",()=>{$("bkArea").hidden=false;$("bkText").value=txt;$("bkMsg").textContent="לא הצלחתי להעתיק אוטומטית. סמן והעתק את הטקסט שבתיבה."});return}
   if(e.target.id==="bkShow"){$("bkArea").hidden=false;$("bkText").value="";$("bkText").focus();return}
-  if(e.target.id==="bkLoad"){try{const s=JSON.parse($("bkText").value);if(!s||typeof s.songs!=="object")throw 0;state={songs:s.songs,gig:s.gig||GIG_DEFAULT,reh:Array.isArray(s.reh)?s.reh:[]};save();paintAll();document.querySelectorAll(".panel").forEach(p=>{p.dataset.k="";p.hidden=true});document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-expanded","false"));$("bkMsg").textContent="שוחזר.";$("bkArea").hidden=true}catch(_){$("bkMsg").textContent="הטקסט הזה לא נראה כמו גיבוי של האפליקציה."}}
+  if(e.target.id==="bkLoad"){try{const s=JSON.parse($("bkText").value);if(!s||typeof s.songs!=="object")throw 0;
+    const has=Object.values(state.songs).some(o=>(o.stage|0)||o.notes||o.title||o.yt||o.sp)||(state.reh||[]).length;
+    if(has&&!confirm("השחזור יחליף את כל ההתקדמות, ההערות והחזרות שיש עכשיו בטלפון הזה. להמשיך?")){$("bkMsg").textContent="השחזור בוטל. שום דבר לא השתנה.";return}
+    try{localStorage.setItem(KEY+"-before-restore",JSON.stringify(state))}catch(_){}
+    state={songs:s.songs,gig:s.gig||GIG_DEFAULT,reh:Array.isArray(s.reh)?s.reh:[]};save();paintAll();document.querySelectorAll(".panel").forEach(p=>{p.dataset.k="";p.innerHTML="";p.hidden=true});document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-expanded","false"));$("bkMsg").textContent="שוחזר.";$("bkArea").hidden=true}catch(_){$("bkMsg").textContent="הטקסט הזה לא נראה כמו גיבוי של האפליקציה."}}
 });
 document.addEventListener("input",e=>{
   const el=e.target,m=/^(n|t|a|yt|sp)-(.+)$/.exec(el.id||"");
   if(m){const id=m[2],o=S(id),f={n:"notes",t:"title",a:"artist",yt:"yt",sp:"sp"}[m[1]];o[f]=el.value;save();
+    if(m[1]==="t"||m[1]==="a")later(id+"q",()=>["sp","yt","tab"].forEach(p=>{const pe=$(`p-${p}-${id}`);if(pe&&pe.dataset.k&&pe.querySelector(".miss")){pe.dataset.k="";if(!pe.hidden)buildPanel(song(id),p)}}),700);
     if(m[1]==="yt"||m[1]==="sp")later(id+m[1],()=>{const ok=m[1]==="yt"?ytId(el.value):spId(el.value);if(ok||!el.value)buildPanel(song(id),m[1]);const i2=$(m[1]+"-"+id);if(i2&&i2!==document.activeElement){i2.value=o[f]||""}},600);
     return}
   if(el.id==="gigDate"){state.gig=el.value;summary();save()}
