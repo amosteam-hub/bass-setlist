@@ -181,10 +181,18 @@ const S=id=>state.songs[id]||(state.songs[id]={stage:0,notes:"",title:"",artist:
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 /* a personal link can carry dates after # (never sent to the server): #reh=2027-02-09T18:30,...&gig=2027-03-19T21:00 */
 let loadedFromLink=0;
-(()=>{try{const h=new URLSearchParams(location.hash.slice(1));const ok=v=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
-  (h.get("reh")||"").split(",").filter(ok).forEach(d=>{if(!state.reh.includes(d)){state.reh.push(d);loadedFromLink++}});
-  const g=h.get("gig");if(g&&ok(g)&&state.gig!==g){state.gig=g;loadedFromLink++}
-  if(h.has("reh")||h.has("gig")){save();history.replaceState(null,"",location.pathname+location.search)}}catch(_){}})();
+(()=>{try{const ok=v=>/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
+  const Q=new URLSearchParams(location.search),H=new URLSearchParams(location.hash.slice(1));
+  const items=[];let found=false;
+  for(const P of [Q,H]){
+    if(P.has("d")){found=true;(P.get("d")||"").split(",").forEach(x=>{x=x.trim();if(/^g/i.test(x))items.push(["g",x.slice(1)]);else items.push(["r",x])})}
+    if(P.has("reh")){found=true;(P.get("reh")||"").split(",").forEach(x=>items.push(["r",x.trim()]))}
+    if(P.has("gig")){found=true;items.push(["g",(P.get("gig")||"").trim()])}
+  }
+  items.forEach(([k,v])=>{if(!ok(v))return;
+    if(k==="g"){if(state.gig!==v){state.gig=v;loadedFromLink++}}
+    else if(!state.reh.includes(v)){state.reh.push(v);loadedFromLink++}});
+  if(found){if(items.some(([,v])=>ok(v))&&!loadedFromLink)loadedFromLink=-1;save();history.replaceState(null,"",location.pathname)}}catch(_){}})();
 
 const song=id=>SONGS.find(s=>s.id===id);
 const title=s=>s.ph?(S(s.id).title||""):s.t;
@@ -305,7 +313,7 @@ $("list").innerHTML=SONGS.map(cardHtml).join("");
 $("segs").innerHTML=SONGS.map(s=>`<i id="g-${s.id}"><span></span></i>`).join("");
 function paintAll(){SONGS.forEach(paintCard);summary();emptyNote();const gi=$("gigDate");if(document.activeElement!==gi)gi.value=state.gig||""}
 paintAll();
-if(loadedFromLink)$("rehNote").textContent="החזרות ותאריך ההופעה נטענו מהקישור ונשמרו בטלפון שלך.";
+if(loadedFromLink>0)$("rehNote").textContent="החזרות ותאריך ההופעה נטענו מהקישור ונשמרו בטלפון שלך.";else if(loadedFromLink<0)$("rehNote").textContent="התאריכים מהקישור כבר שמורים בטלפון שלך.";
 setInterval(summary,60000);
 
 const timers={};
