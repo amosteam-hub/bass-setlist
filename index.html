@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>סט הבס למסיבת פורים</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2433ff">
+<meta name="apple-mobile-web-app-title" content="סט בס">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0f1c);--card:light-dark(#ffffff,#181a2e);--ink:light-dark(#13142b,#eef0ff);--mute:light-dark(#5d6080,#a3a7c8);
+--line:light-dark(#e2e4ef,#2a2d48);--band:light-dark(#2433ff,#1f2bd6);--acc:#ff3d7f;--soft:light-dark(#eef0ff,#22254a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{background:var(--band);color:#fff;padding:18px 16px 22px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.05;margin:0 0 16px;font-weight:800}
+.cds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cd{background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.cd .k{font-size:14px;opacity:.85}
+.cd .n{font-size:clamp(40px,12vw,64px);font-weight:800;line-height:1}
+.cd .n small{font-size:18px;font-weight:500;margin-inline-start:6px}
+.cd .w{font-size:14px;opacity:.9;margin-top:4px}
+.prog{margin-top:16px}
+.prog .t{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px;flex-wrap:wrap}
+.prog .t b{font-size:20px}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:18px;border-radius:4px;background:rgba(255,255,255,.2);position:relative;overflow:hidden}
+.segs i span{position:absolute;top:0;bottom:0;inset-inline-start:0;background:#fff}
+.segs i.r span{background:var(--acc)}
+.pace{font-size:14px;opacity:.9;margin-top:8px}
+main{padding:14px 16px 40px}
+.filt{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.filt button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;height:40px;cursor:pointer}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card.ready{border-color:var(--acc);box-shadow:inset -4px 0 0 var(--acc)}
+.hd{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:15px}
+.card.ready .num{background:var(--acc);color:#fff}
+.ti{flex:1}
+.ti h2{margin:0;font-size:21px;line-height:1.2;font-weight:700}
+.ti .ar{color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;background:var(--soft);border-radius:6px;padding:1px 8px;margin-top:4px}
+.in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:16px;margin-top:4px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.tabs button{min-height:48px;border-radius:12px;border:0;background:var(--soft);font-weight:600;font-size:15px;cursor:pointer}
+.tabs button[data-p=sp][aria-expanded=true]{background:#1db954;color:#06210f}
+.tabs button[data-p=yt][aria-expanded=true]{background:#e62117;color:#fff}
+.tabs button[data-p=tab][aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.panel{margin-top:10px}
+.panel[hidden]{display:none}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vid iframe,.tabf{position:absolute;inset:0;width:100%;height:100%;border:0}
+.spf{width:100%;height:152px;border:0;border-radius:12px}
+.tabw{position:relative;height:72vh;min-height:420px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.ext{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px;color:var(--mute)}
+.ext a{font-weight:600;color:var(--ink)}
+.miss{border:1.5px dashed var(--line);border-radius:12px;padding:12px;font-size:15px}
+.st{margin-top:12px}
+.st .lb{font-size:14px;color:var(--mute);margin-bottom:6px}
+.st .lb b{color:var(--ink);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.steps button{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;cursor:pointer;font-weight:700;font-size:16px}
+.steps button.on{background:var(--band);color:#fff;border-color:var(--band)}
+.steps button.on.r{background:var(--acc);border-color:var(--acc)}
+textarea{width:100%;margin-top:10px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px;resize:vertical}
+.legend{background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0 16px;font-size:15px}
+.legend ol{margin:6px 0 0;padding-inline-start:22px}
+h3{font-size:20px;margin:26px 0 10px}
+.reh{list-style:none;margin:0;padding:0}
+.reh li{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.reh li b{min-width:7.5em}
+.reh li.past{color:var(--mute);text-decoration:line-through}
+.reh li.nx b{color:var(--acc)}
+.reh li .x{margin-inline-start:auto;border:0;background:none;color:var(--mute);font-size:20px;width:44px;height:36px;cursor:pointer}
+.sm{border:1px solid var(--line);background:var(--card);border-radius:10px;height:44px;padding:0 16px;cursor:pointer}
+.gig{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.gig input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:16px;height:44px}
+.note{font-size:13px;color:var(--mute)}
+.bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bk button{border:1px solid var(--line);background:var(--card);border-radius:10px;height:40px;padding:0 14px;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.segs i span{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>סט הבס למסיבת פורים</h1>
+  <div class="cds">
+    <div class="cd"><div class="k">החזרה הבאה</div><div class="n" id="cdR">–</div><div class="w" id="cdRw"></div></div>
+    <div class="cd"><div class="k">ההופעה</div><div class="n" id="cdG">–</div><div class="w" id="cdGw"></div></div>
+  </div>
+  <div class="prog">
+    <div class="t"><span><b id="pReady">0</b> מתוך <span id="pTot">12</span> מוכנים להופעה</span><span id="pPct"></span></div>
+    <div class="segs" id="segs"></div>
+    <div class="pace" id="pace"></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="filt" role="group" aria-label="סינון">
+    <button type="button" data-f="all" aria-pressed="true">הכל</button>
+    <button type="button" data-f="work" aria-pressed="false">בעבודה</button>
+    <button type="button" data-f="new" aria-pressed="false">לא התחלתי</button>
+    <button type="button" data-f="ready" aria-pressed="false">מוכנים</button>
+  </div>
+  <details class="legend">
+    <summary>השלבים שלך</summary>
+    <ol id="legend"></ol>
+    <div class="note">לחיצה על השלב הנוכחי שוב מחזירה שלב אחד אחורה.</div>
+  </details>
+  <div id="list"></div>
+
+  <h3>חזרות והופעה</h3>
+  <ul class="reh" id="reh"></ul>
+  <div class="gig">
+    <label for="rehNew">הוספת חזרה</label>
+    <input type="datetime-local" id="rehNew">
+    <button type="button" id="rehAdd" class="sm">הוסף</button>
+  </div>
+  <div class="gig">
+    <label for="gigDate">תאריך ההופעה</label>
+    <input type="datetime-local" id="gigDate">
+  </div>
+  <div class="note">התאריכים נשמרים רק בטלפון שלך, כמו ההתקדמות.</div>
+
+  <h3>גיבוי</h3>
+  <div class="note">ההתקדמות וההערות נשמרות בדפדפן של הטלפון הזה. כדי להעביר למכשיר אחר, העתק גיבוי והדבק אותו שם.</div>
+  <div class="bk">
+    <button type="button" id="bkCopy">העתק גיבוי</button>
+    <button type="button" id="bkShow">שחזור מגיבוי</button>
+  </div>
+  <div id="bkArea" hidden>
+    <textarea id="bkText" rows="3" placeholder="הדבק כאן את הגיבוי" aria-label="גיבוי"></textarea>
+    <div class="bk"><button type="button" id="bkLoad">שחזר</button></div>
+  </div>
+  <div class="note" id="bkMsg" role="status"></div>
+</main>
+
+<script>
+{
+const STAGES=["האזנה לשיר","מבנה, חלקים ואקורדים","האזנה לתפקיד הבס","טאב ולימוד הקטעים","ניגון עם השיר באוזנייה מתחילה עד סוף","מוכן להופעה בלי טאב"];
+const SS="https://www.songsterr.com/a/wsa/";
+const SONGS=[
+ {id:"bc",t:"Basket Case",a:"Green Day",sp:"6L89mwZXSOwYl76YXfX13s",yt:"YnQgNlP9ERU",ytn:"Brand73 · 787K צפיות",tab:SS+"green-day-dookie-07-basket-case-bass-tab-s3825341",tune:"כיוון חצי טון למטה (Eb)"},
+ {id:"hs",t:"השמים הגבול",a:"איפה הילד",sp:"4djyMfKEua5x3V1554HAWN",yt:"BlEepPWWKLM",ytn:"תפקיד בס, בלי טאב על המסך",tab:SS+"bass-tab-s711513"},
+ {id:"just",t:"Just",a:"Radiohead",sp:"1dyTcli07c77mtQK3ahUZR",yt:"a10nN_odlwM",ytn:"110K צפיות",tab:SS+"radiohead-just-bass-tab-s51255"},
+ {id:"sj",t:"סאן חוזה",a:"מוניקה סקס",sp:"6zemD8qFpjo0dF9rVMoLtl",yt:"1KDKvG7dZL4",ytn:"עם טאבים ותווים על המסך",tab:null},
+ {id:"s2",t:"Song 2",a:"Blur",sp:"3GfOAdcoc3X5GPiiXmpBjK",yt:"0lom8itCcjA",ytn:"Coverine · 562K צפיות",tab:SS+"blur-song-2-bass-tab-s3684t5",tune:"כיוון חצי טון למטה (Eb)"},
+ {id:"ky",t:"כמה יוסי (Live)",a:"ברי סחרוף",sp:"7nVMOartGgIZheIDtk2oUl",yt:null,tab:SS+"live-tab-s4537266",tabn:"גרסת הלייב"},
+ {id:"gia",t:"Give It Away",a:"Red Hot Chili Peppers",sp:"0uppYCG86ajpV2hSR3dJJ0",yt:"BoplhB8JT8U",ytn:"CoverSolutions · 1.9M צפיות",tab:SS+"red-hot-chili-peppers-give-it-away-bass-tab-s14050"},
+ {id:"ek",t:"אין קץ לילדות (Live)",a:"פורטיסחרוף",sp:"6GpZiCq42rrlHHE4WDkTWt",yt:null,tab:null},
+ {id:"pl",t:"Plush",a:"Stone Temple Pilots",sp:"3jJZVeExYzVYiV6Y9Fl3DX",yt:"NUvmUD9-Z34",ytn:"CoverSolutions · 1.3M צפיות",tab:SS+"stone-temple-pilots-plush-from-rocksmith-bass-tab-s458942"},
+ {id:"ab",t:"אחכה לך בשדות",a:"משינה",sp:"282wgtQaJ0ElJrxiCoVv8n",yt:null,tab:SS+"bass-tab-s3806445"},
+ {id:"x1",ph:true},
+ {id:"x2",ph:true}
+];
+const GIG_DEFAULT="";
+const KEY="bassset-site-v1";
+const $=i=>document.getElementById(i);
+const enc=encodeURIComponent;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let state={songs:{},gig:GIG_DEFAULT,reh:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){state.songs=s.songs||{};state.gig=s.gig||GIG_DEFAULT;state.reh=Array.isArray(s.reh)?s.reh:[]}}catch(e){}
+const S=id=>state.songs[id]||(state.songs[id]={stage:0,notes:"",title:"",artist:"",yt:"",sp:""});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+
+const song=id=>SONGS.find(s=>s.id===id);
+const title=s=>s.ph?(S(s.id).title||""):s.t;
+const artist=s=>s.ph?(S(s.id).artist||""):s.a;
+const q=s=>(title(s)+" "+artist(s)).trim();
+const ytId=u=>{const m=/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([\w-]{11})/.exec(u||"");return m?m[1]:(/^[\w-]{11}$/.test(u||"")?u:null)};
+const spId=u=>{const m=/track[\/:]([A-Za-z0-9]{22})/.exec(u||"");return m?m[1]:null};
+const vidOf=s=>ytId(S(s.id).yt)||s.yt;
+const trackOf=s=>spId(S(s.id).sp)||s.sp;
+
+function cardHtml(s,i){
+  const head=s.ph
+    ?`<div class="ti"><input class="in" id="t-${s.id}" placeholder="שם השיר" aria-label="שם השיר"><input class="in" id="a-${s.id}" placeholder="אמן" aria-label="אמן"></div>`
+    :`<div class="ti"><h2>${s.t}</h2><div class="ar">${s.a}</div>${s.tune?`<span class="tag">${s.tune}</span>`:""}</div>`;
+  return `<article class="card" id="c-${s.id}">
+    <div class="hd"><div class="num">${i+1}</div>${head}</div>
+    <div class="tabs" role="group" aria-label="נגנים">
+      <button type="button" data-id="${s.id}" data-p="sp" aria-expanded="false">ספוטיפי</button>
+      <button type="button" data-id="${s.id}" data-p="yt" aria-expanded="false">סרטון בס</button>
+      <button type="button" data-id="${s.id}" data-p="tab" aria-expanded="false">טאב</button>
+    </div>
+    <div class="panel" id="p-sp-${s.id}" hidden></div>
+    <div class="panel" id="p-yt-${s.id}" hidden></div>
+    <div class="panel" id="p-tab-${s.id}" hidden></div>
+    <div class="st"><div class="lb" id="lb-${s.id}"></div>
+      <div class="steps" role="group" aria-label="שלב למידה">${STAGES.map((n,k)=>`<button type="button" data-id="${s.id}" data-k="${k+1}" aria-label="${k+1}: ${n}">${k+1}</button>`).join("")}</div></div>
+    <textarea id="n-${s.id}" rows="1" placeholder="הערות: קטעים קשים, מעברים, מה לתרגל…" aria-label="הערות"></textarea>
+  </article>`;
+}
+
+/* panels are built when first opened, and rebuilt only when their source changes */
+function buildPanel(s,p){
+  const el=$(`p-${p}-${s.id}`);
+  if(p==="sp"){
+    const id=trackOf(s);
+    const key="sp:"+id;if(el.dataset.k===key)return;el.dataset.k=key;
+    el.innerHTML=id
+      ?`<iframe class="spf" src="https://open.spotify.com/embed/track/${id}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="ספוטיפי"></iframe>
+        <div class="ext"><span>מחובר לספוטיפי בדפדפן? השיר מתנגן במלואו. אחרת רק 30 שניות.</span><a href="https://open.spotify.com/track/${id}" target="_blank" rel="noopener">פתח באפליקציה</a></div>`
+      :`<div class="miss">אין עדיין שיר מספוטיפי. <a href="https://open.spotify.com/search/${enc(q(s))}" target="_blank" rel="noopener">חפש בספוטיפי</a>, העתק את קישור השיר והדבק כאן:</div>`;
+    el.insertAdjacentHTML("beforeend",`<input class="in" id="sp-${s.id}" placeholder="הדבק קישור שיר מספוטיפי כדי להחליף" aria-label="קישור ספוטיפי">`);
+    $("sp-"+s.id).value=S(s.id).sp||"";
+  }
+  if(p==="yt"){
+    const id=vidOf(s);
+    const key="yt:"+id;if(el.dataset.k===key)return;el.dataset.k=key;
+    const own=ytId(S(s.id).yt);
+    el.innerHTML=id
+      ?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy" title="סרטון בס"></iframe></div>
+        <div class="ext"><span>${own?"הסרטון שבחרת":esc(s.ytn||"")}</span><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">פתח ביוטיוב</a></div>`
+      :`<div class="miss">לא מצאתי סרטון בס עם טאב לשיר הזה. <a href="https://www.youtube.com/results?search_query=${enc(q(s)+" bass")}" target="_blank" rel="noopener">חפש ביוטיוב</a>, העתק את קישור הסרטון והדבק כאן, והוא יופיע בתוך האפליקציה:</div>`;
+    el.insertAdjacentHTML("beforeend",`<input class="in" id="yt-${s.id}" placeholder="הדבק קישור יוטיוב כדי להחליף סרטון" aria-label="קישור יוטיוב">`);
+    $("yt-"+s.id).value=S(s.id).yt||"";
+  }
+  if(p==="tab"){
+    if(el.dataset.k)return;el.dataset.k="1";
+    el.innerHTML=s.tab
+      ?`<div class="tabw"><iframe class="tabf" src="${s.tab}" loading="lazy" title="טאב בס"></iframe></div>
+        <div class="ext"><span>Songsterr${s.tabn?" · "+s.tabn:""}. אם הטאב לא נטען כאן:</span><a href="${s.tab}" target="_blank" rel="noopener">פתח ב־Songsterr</a></div>`
+      :`<div class="miss">לא מצאתי טאב בס לשיר הזה ב־Songsterr. <a href="https://www.songsterr.com/?pattern=${enc(q(s))}&inst=bass" target="_blank" rel="noopener">חפש ב־Songsterr</a>${s.id==="sj"?" · בסרטון של השיר יש טאב על המסך.":""}</div>`;
+  }
+}
+
+function paintCard(s){
+  const st=S(s.id),k=st.stage|0,c=$("c-"+s.id);
+  c.classList.toggle("ready",k===6);
+  c.querySelectorAll(".steps button").forEach(b=>{const n=+b.dataset.k;b.classList.toggle("on",n<=k);b.classList.toggle("r",k===6);b.setAttribute("aria-pressed",n===k)});
+  const lb=$("lb-"+s.id);lb.textContent=k?`שלב ${k} מתוך 6: `:"עוד לא התחלתי";
+  if(k){const b=document.createElement("b");b.textContent=STAGES[k-1];lb.appendChild(b)}
+  const n=$("n-"+s.id);if(document.activeElement!==n&&n.value!==(st.notes||""))n.value=st.notes||"";
+  if(s.ph)for(const [f,p] of [["title","t-"],["artist","a-"]]){const el=$(p+s.id);if(document.activeElement!==el&&el.value!==(st[f]||""))el.value=st[f]||""}
+  const g=$("g-"+s.id);g.classList.toggle("r",k===6);g.firstChild.style.width=(k/6*100)+"%";
+  applyFilter(s);
+}
+
+let filter="all";
+function applyFilter(s){
+  const k=S(s.id).stage|0;
+  $("c-"+s.id).hidden=!(filter==="all"||(filter==="ready"&&k===6)||(filter==="new"&&k===0)||(filter==="work"&&k>0&&k<6));
+}
+
+const DAY=864e5;
+const fmt=d=>d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"});
+const tm=d=>d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"});
+function summary(){
+  const now=Date.now();
+  const ready=SONGS.filter(s=>(S(s.id).stage|0)===6).length;
+  const sum=SONGS.reduce((a,s)=>a+(S(s.id).stage|0),0);
+  $("pReady").textContent=ready;$("pTot").textContent=SONGS.length;
+  $("pPct").textContent=Math.round(sum/(SONGS.length*6)*100)+"% מכל השלבים";
+  const REH=(state.reh||[]).filter(d=>!isNaN(new Date(d))).sort();
+  const next=REH.find(d=>new Date(d).getTime()+2.5*36e5>now);
+  if(next){const t=new Date(next).getTime(),ms=t-now;
+    $("cdR").innerHTML=ms>DAY?`${Math.ceil(ms/DAY)}<small>ימים</small>`:ms>0?`${Math.ceil(ms/36e5)}<small>שעות</small>`:"עכשיו";
+    $("cdRw").textContent=fmt(new Date(t))+", "+tm(new Date(t));
+  }else{$("cdR").textContent="–";$("cdRw").textContent="הוסף חזרה בתחתית הדף"}
+  const gd=new Date(state.gig);
+  if(!isNaN(gd)){const ms=gd-now;
+    $("cdG").innerHTML=ms>0?`${Math.ceil(ms/DAY)}<small>ימים</small>`:"עבר";
+    $("cdGw").textContent=fmt(gd)+", "+tm(gd);
+    const left=SONGS.length-ready,weeks=Math.max(ms/(7*DAY),0);
+    $("pace").textContent=left===0?"כל הסט מוכן. יאללה להופעה!":weeks>=1?`נשארו ${left} שירים ו־${Math.floor(weeks)} שבועות עד ההופעה: בערך ${(left/weeks).toFixed(1)} שירים בשבוע.`:`נשארו ${left} שירים עד ההופעה.`;
+  }else{$("cdG").textContent="?";$("cdGw").textContent="הוסף תאריך בתחתית הדף";$("pace").textContent=""}
+  $("reh").innerHTML=REH.length?REH.map(d=>{const t=new Date(d).getTime();const cls=t+2.5*36e5<now?"past":(d===next?"nx":"");return `<li class="${cls}"><b>${fmt(new Date(t))}</b><span>${tm(new Date(t))}</span><button type="button" class="x" data-rm="${esc(d)}" aria-label="מחק חזרה">×</button></li>`}).join(""):`<li class="note">עוד לא הוספת חזרות.</li>`;
+}
+
+$("legend").innerHTML=STAGES.map(n=>`<li>${n}</li>`).join("");
+$("list").innerHTML=SONGS.map(cardHtml).join("");
+$("segs").innerHTML=SONGS.map(s=>`<i id="g-${s.id}"><span></span></i>`).join("");
+function paintAll(){SONGS.forEach(paintCard);summary();const gi=$("gigDate");if(document.activeElement!==gi)gi.value=state.gig||""}
+paintAll();
+setInterval(summary,60000);
+
+const timers={};
+const later=(id,fn,ms)=>{clearTimeout(timers[id]);timers[id]=setTimeout(fn,ms)};
+
+document.addEventListener("click",e=>{
+  const st=e.target.closest(".steps button");
+  if(st){const id=st.dataset.id,k=+st.dataset.k,o=S(id);o.stage=(o.stage|0)===k?k-1:k;paintCard(song(id));summary();save();return}
+  const tb=e.target.closest(".tabs button");
+  if(tb){const id=tb.dataset.id,p=tb.dataset.p,open=tb.getAttribute("aria-expanded")==="true";
+    $("c-"+id).querySelectorAll(".tabs button").forEach(b=>{const me=b===tb&&!open;b.setAttribute("aria-expanded",me);$(`p-${b.dataset.p}-${id}`).hidden=!me});
+    if(!open)buildPanel(song(id),p);return}
+  const f=e.target.closest(".filt button");
+  if(f){filter=f.dataset.f;document.querySelectorAll(".filt button").forEach(x=>x.setAttribute("aria-pressed",x===f));SONGS.forEach(applyFilter);return}
+  if(e.target.id==="rehAdd"){const v=$("rehNew").value;if(v&&!state.reh.includes(v)){state.reh.push(v);save();summary();$("rehNew").value=""}return}
+  const rm=e.target.closest("[data-rm]");if(rm){state.reh=state.reh.filter(d=>d!==rm.dataset.rm);save();summary();return}
+  if(e.target.id==="bkCopy"){const txt=JSON.stringify(state);navigator.clipboard?.writeText(txt).then(()=>$("bkMsg").textContent="הגיבוי הועתק. הדבק אותו במכשיר השני בלחיצה על שחזור מגיבוי.",()=>{$("bkArea").hidden=false;$("bkText").value=txt;$("bkMsg").textContent="לא הצלחתי להעתיק אוטומטית. סמן והעתק את הטקסט שבתיבה."});return}
+  if(e.target.id==="bkShow"){$("bkArea").hidden=false;$("bkText").value="";$("bkText").focus();return}
+  if(e.target.id==="bkLoad"){try{const s=JSON.parse($("bkText").value);if(!s||typeof s.songs!=="object")throw 0;state={songs:s.songs,gig:s.gig||GIG_DEFAULT,reh:Array.isArray(s.reh)?s.reh:[]};save();paintAll();document.querySelectorAll(".panel").forEach(p=>{p.dataset.k="";p.hidden=true});document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-expanded","false"));$("bkMsg").textContent="שוחזר.";$("bkArea").hidden=true}catch(_){$("bkMsg").textContent="הטקסט הזה לא נראה כמו גיבוי של האפליקציה."}}
+});
+document.addEventListener("input",e=>{
+  const el=e.target,m=/^(n|t|a|yt|sp)-(.+)$/.exec(el.id||"");
+  if(m){const id=m[2],o=S(id),f={n:"notes",t:"title",a:"artist",yt:"yt",sp:"sp"}[m[1]];o[f]=el.value;save();
+    if(m[1]==="yt"||m[1]==="sp")later(id+m[1],()=>{const ok=m[1]==="yt"?ytId(el.value):spId(el.value);if(ok||!el.value)buildPanel(song(id),m[1]);const i2=$(m[1]+"-"+id);if(i2&&i2!==document.activeElement){i2.value=o[f]||""}},600);
+    return}
+  if(el.id==="gigDate"){state.gig=el.value;summary();save()}
+});
+}
+</script>
+</body>
+</html>
