@@ -67,6 +67,7 @@ main{padding:14px 16px 40px}
 .ext{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px;color:var(--mute)}
 .ext a{font-weight:600;color:var(--ink)}
 .miss{border:1.5px dashed var(--line);border-radius:12px;padding:12px;font-size:15px}
+.tabbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;margin-bottom:8px;padding:6px 10px;text-align:center}
 .st{margin-top:12px}
 .st .lb{font-size:14px;color:var(--mute);margin-bottom:6px}
 .st .lb b{color:var(--ink);font-weight:600}
@@ -232,8 +233,8 @@ function buildPanel(s,p){
   if(p==="tab"){
     if(el.dataset.k)return;el.dataset.k="1";
     el.innerHTML=s.tab
-      ?`<div class="tabw"><iframe class="tabf" src="${s.tab}" loading="lazy" title="טאב בס"></iframe></div>
-        <div class="ext"><span>Songsterr${s.tabn?" · "+s.tabn:""}. אם הטאב לא נטען כאן:</span><a href="${s.tab}" target="_blank" rel="noopener">פתח ב־Songsterr</a></div>`
+      ?`<div class="miss"><a class="tabbtn" href="${s.tab}" target="_blank" rel="noopener">פתח את הטאב ב־Songsterr${s.tabn?" · "+s.tabn:""}</a>
+        <div class="note">Songsterr לא מרשה להציג את הטאבים שלו בתוך אתר אחר. במסך מפוצל אפשר לראות את הטאב ליד האפליקציה.</div></div>`
       :`<div class="miss">לא מצאתי טאב בס לשיר הזה ב־Songsterr. <a href="https://www.songsterr.com/?pattern=${enc(q(s))}&inst=bass" target="_blank" rel="noopener">חפש ב־Songsterr</a>${s.id==="sj"?" · בסרטון של השיר יש טאב על המסך.":""}</div>`;
   }
 }
